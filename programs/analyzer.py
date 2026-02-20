@@ -70,12 +70,12 @@ def analyze_articles(articles):
         ai_results = json.loads(json_match.group(0))
         
         processed = []
-        for res in ai_results:
-            tid = res.get('target_id')
+        for result in ai_results:
+            tid = result.get('target_id')
             if tid is None: continue
             original = next((a for a in articles if a["id"] == tid), None)
-            if original: 
-                processed.append({**res, "original": original})
+            if original:
+                processed.append({**result, "original": original})
         
         # スコア高い順にソート
         processed.sort(key=lambda x: x['score'], reverse=True)
@@ -101,7 +101,7 @@ def format_main_report(items):
     
     for item in high_score:
         tag = f" `{item.get('ca_tag')}`" if item.get('ca_tag') else ""
-        icon = "⭐️" if item['score'] >= 7.6 else "topics"
+        icon = "⭐️" if item['score'] >= 7.6 else "📌"
         # カテゴリも表示
         cat = f"[{item.get('category', 'News')}] "
         
@@ -115,19 +115,27 @@ def format_main_report(items):
     return report
 
 # --- スレッド返信用 ---
+SLACK_MAX_CHARS = 38000  # Slack上限40,000文字に対して余裕を持たせる
+
 def format_thread_list(items):
     if not items: return None
-    
-    text = "📋 *本日のAI収集ニュース一覧 (全ログ)*\n\n"
-    
+
+    header = "📋 *本日のAI収集ニュース一覧 (全ログ)*\n\n"
+    lines = []
+
     for item in items:
-        if item['score'] >= 5.0: icon = "✅"
-        else: icon = "⚪️"
-        
-        text += f"{icon} *[{item['score']}]* {item['original']['title']}\n"
-        text += f"   Type: {item['original']['source']} | {item['original']['url']}\n"
-        
+        icon = "✅" if item['score'] >= 5.0 else "⚪️"
+        entry = f"{icon} *[{item['score']}]* {item['original']['title']}\n"
+        entry += f"   Type: {item['original']['source']} | {item['original']['url']}\n"
         if item['score'] < 5.0:
-             text += f"   (見送り理由: {item.get('reason', '-')})\n"
-             
+            entry += f"   (見送り理由: {item.get('reason', '-')})\n"
+        lines.append(entry)
+
+    text = header
+    for line in lines:
+        if len(text) + len(line) > SLACK_MAX_CHARS:
+            text += "...(以降は文字数制限により省略)\n"
+            break
+        text += line
+
     return text

@@ -1,3 +1,4 @@
+import os
 from programs.config import client
 from programs.fetcher import fetch_rss_data
 from programs.analyzer import analyze_articles, format_main_report, format_thread_list
@@ -30,6 +31,11 @@ def main():
     
     # 6. Slack投稿 (メイン + スレッド)
     post_to_slack(main_text, image_path, thread_text)
+
+    # 7. 一時画像ファイルの削除
+    if image_path and os.path.exists(image_path):
+        os.remove(image_path)
+        print(f"🗑️ 一時画像を削除: {image_path}")
 
 if __name__ == "__main__":
     main()

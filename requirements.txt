@@ -1,6 +1,6 @@
-google-genai
-feedparser
-requests
-python-dateutil
-pytz
-slack_sdk
+google-genai>=1.0.0,<2.0.0
+feedparser>=6.0.0,<7.0.0
+requests>=2.32.0,<3.0.0
+python-dateutil>=2.9.0,<3.0.0
+pytz>=2025.1
+slack_sdk>=3.30.0,<4.0.0

@@ -1,5 +1,6 @@
 import os
 import datetime
+from google.genai import types
 from .config import client, IMAGE_MODEL, OUTPUT_DIR
 
 def generate_image(items):
@@ -71,7 +72,8 @@ def generate_image(items):
     try:
         response = client.models.generate_content(
             model=IMAGE_MODEL,
-            contents=image_prompt
+            contents=image_prompt,
+            config=types.GenerateContentConfig(response_modalities=["IMAGE", "TEXT"])
         )
 
         image_data = None

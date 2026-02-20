@@ -6,9 +6,8 @@ from .config import ALL_SOURCES
 def is_within_target_period(entry):
     published_parsed = entry.get('published_parsed') or entry.get('updated_parsed')
     
-    # 日付不明な記事は、念のため「通過」させる（または厳格にするなら False）
-    # ここでは「日付がない＝判定できない」ので、新しい可能性があるとして True にしておきます
-    if not published_parsed: return True
+    # 日付不明な記事は除外する（古い記事の混入を防ぐ）
+    if not published_parsed: return False
     
     try:
         now = datetime.datetime.now(datetime.timezone.utc)
@@ -45,7 +44,9 @@ def fetch_rss_data():
                     "summary": summary[:150]
                 })
                 seen_links.add(entry.link)
-        except Exception: continue
+        except Exception as e:
+            print(f"⚠️ RSS取得失敗 [{src['type']}]: {e}")
+            continue
         
     print(f"✅ 取得記事数: {len(articles)} 件")
     return articles
