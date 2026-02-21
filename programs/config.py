@@ -45,7 +45,6 @@ TECH_BLOG_SOURCES = [
     {"url": "https://engineering.mercari.com/blog/feed.xml", "type": "Mercari"},
     {"url": "https://blog.recruit.co.jp/data/index.xml", "type": "Recruit"},
     {"url": "https://techblog.lycorp.co.jp/ja/feed/index.xml", "type": "LINE_Yahoo"},
-    {"url": "https://engineering.dena.com/index.xml", "type": "DeNA"},
     {"url": "https://engineers.ntt.com/feed", "type": "NTT_Com"},
 ]
 ALL_SOURCES = GENERAL_SOURCES + GLOBAL_AI_SOURCES + TECH_BLOG_SOURCES
